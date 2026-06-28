@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Note - CredSafe{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow">
+            <div class="card-header bg-warning text-dark">
+                <h4 class="mb-0">
+                    <i class="fas fa-edit me-2"></i>Edit Note
+                </h4>
+            </div>
+            <div class="card-body p-4">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <form method="POST" class="needs-validation" novalidate>
+                    <div class="mb-3">
+                        <label for="title" class="form-label fw-bold">Note Title</label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="fas fa-heading"></i>
+                            </span>
+                            <input type="text" class="form-control" id="title" name="title" 
+                                   value="{{ note[1] }}" placeholder="Enter note title" required maxlength="255">
+                            <div class="invalid-feedback">
+                                Please enter a note title.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="content" class="form-label fw-bold">Note Content</label>
+                        <textarea class="form-control" id="content" name="content" 
+                                  rows="10" placeholder="Enter your note content here..." required>{{ note[2] }}</textarea>
+                        <div class="invalid-feedback">
+                            Please enter note content.
+                        </div>
+                        <div class="form-text">
+                            <i class="fas fa-lock me-1"></i>
+                            Your note will be encrypted and stored securely.
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-between">
+                        <div class="d-md-flex">
+                            <a href="{{ url_for('view_notes') }}" class="btn btn-secondary me-md-2">
+                                <i class="fas fa-arrow-left me-1"></i>Back to Notes
+                            </a>
+                            <a href="{{ url_for('add_note') }}" class="btn btn-info">
+                                <i class="fas fa-plus me-1"></i>New Note
+                            </a>
+                        </div>
+                        <button type="submit" class="btn btn-warning">
+                            <i class="fas fa-save me-1"></i>Update Note
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Form validation
+(function () {
+    'use strict'
+    var forms = document.querySelectorAll('.needs-validation')
+    Array.prototype.slice.call(forms)
+        .forEach(function (form) {
+            form.addEventListener('submit', function (event) {
+                if (!form.checkValidity()) {
+                    event.preventDefault()
+                    event.stopPropagation()
+                }
+                form.classList.add('was-validated')
+            }, false)
+        })
+})()
+
+// Auto-save functionality (optional enhancement)
+let autoSaveTimer;
+const content = document.getElementById('content');
+const title = document.getElementById('title');
+
+if (content && title) {
+    function autoSave() {
+        clearTimeout(autoSaveTimer);
+        autoSaveTimer = setTimeout(() => {
+            localStorage.setItem('note_draft', JSON.stringify({
+                title: title.value,
+                content: content.value,
+                timestamp: new Date().toISOString()
+            }));
+        }, 2000);
+    }
+
+    content.addEventListener('input', autoSave);
+    title.addEventListener('input', autoSave);
+
+    // Load draft if exists
+    const draft = localStorage.getItem('note_draft');
+    if (draft) {
+        const data = JSON.parse(draft);
+        const timeDiff = new Date() - new Date(data.timestamp);
+        if (timeDiff < 3600000) { // 1 hour
+            if (confirm('Found a saved draft. Would you like to restore it?')) {
+                title.value = data.title;
+                content.value = data.content;
+            }
+        }
+    }
+}
+</script>
+{% endblock %}

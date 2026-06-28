@@ -1,0 +1,294 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Smart CredSafe{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div class="main-container">
+        <div class="page-header">
+            <h1 class="page-title">Welcome to Smart CredSafe</h1>
+            <p class="page-subtitle">Your secure digital vault for passwords, notes, files, and ID cards</p>
+        </div>
+
+        <!-- Feature Cards Grid -->
+        <div class="row g-4 mb-4">
+            <!-- Password Management Card -->
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card" onclick="window.location.href='{{ url_for('password_management') }}';">
+                    <div class="feature-icon">
+                        <i class="fas fa-key"></i>
+                    </div>
+                    <h3 class="feature-title">Password Management</h3>
+                    <p class="feature-description">Securely store and manage all your passwords</p>
+                    <div class="feature-stats">
+                        <span class="stat-item">
+                            <i class="fas fa-shield-alt"></i>
+                            <span>Encrypted</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Secure Notes Card -->
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card" onclick="window.location.href='{{ url_for('secure_notes') }}';">
+                    <div class="feature-icon">
+                        <i class="fas fa-sticky-note"></i>
+                    </div>
+                    <h3 class="feature-title">Secure Notes</h3>
+                    <p class="feature-description">Keep your sensitive notes encrypted and safe</p>
+                    <div class="feature-stats">
+                        <span class="stat-item">
+                            <i class="fas fa-lock"></i>
+                            <span>Private</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- File Storage Card -->
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card" onclick="window.location.href='{{ url_for('file_storage') }}';">
+                    <div class="feature-icon">
+                        <i class="fas fa-folder"></i>
+                    </div>
+                    <h3 class="feature-title">File Storage</h3>
+                    <p class="feature-description">Store and encrypt your important files</p>
+                    <div class="feature-stats">
+                        <span class="stat-item">
+                            <i class="fas fa-cloud"></i>
+                            <span>Cloud</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ID Cards Card -->
+            <div class="col-md-6 col-lg-3">
+                <div class="feature-card" onclick="window.location.href='{{ url_for('id_cards') }}';">
+                    <div class="feature-icon">
+                        <i class="fas fa-id-card"></i>
+                    </div>
+                    <h3 class="feature-title">ID Cards</h3>
+                    <p class="feature-description">Digitize and secure your identity cards</p>
+                    <div class="feature-stats">
+                        <span class="stat-item">
+                            <i class="fas fa-user-shield"></i>
+                            <span>Protected</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Stats Section -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="stats-card">
+                    <h4 class="stats-title">Your Security Overview</h4>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="stat-box">
+                                <i class="fas fa-lock stat-icon"></i>
+                                <div class="stat-info">
+                                    <span class="stat-number" id="passwordCount">0</span>
+                                    <span class="stat-label">Passwords</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-box">
+                                <i class="fas fa-sticky-note stat-icon"></i>
+                                <div class="stat-info">
+                                    <span class="stat-number" id="noteCount">0</span>
+                                    <span class="stat-label">Notes</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-box">
+                                <i class="fas fa-folder stat-icon"></i>
+                                <div class="stat-info">
+                                    <span class="stat-number" id="fileCount">0</span>
+                                    <span class="stat-label">Files</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-box">
+                                <i class="fas fa-id-card stat-icon"></i>
+                                <div class="stat-info">
+                                    <span class="stat-number" id="idCardCount">0</span>
+                                    <span class="stat-label">ID Cards</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Load actual counts from the server
+document.addEventListener('DOMContentLoaded', function() {
+    fetch('/api/stats')
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('passwordCount').textContent = data.passwords || 0;
+            document.getElementById('noteCount').textContent = data.notes || 0;
+            document.getElementById('fileCount').textContent = data.files || 0;
+            document.getElementById('idCardCount').textContent = data.id_cards || 0;
+        })
+        .catch(error => {
+            console.log('Stats not available, showing zeros');
+        });
+});
+</script>
+
+<style>
+.feature-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(25px);
+    border-radius: 20px;
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.25), inset 0 0 30px rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    padding: 30px 20px;
+    text-align: center;
+    cursor: pointer;
+    height: 100%;
+    min-height: 280px;
+}
+
+.feature-card:hover {
+    transform: translateY(-12px) scale(1.03);
+    box-shadow: 0 25px 80px rgba(0, 0, 0, 0.35), inset 0 0 40px rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.98);
+}
+
+.feature-icon {
+    width: 70px;
+    height: 70px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.feature-card:hover .feature-icon {
+    transform: scale(1.1) rotate(5deg);
+    box-shadow: 0 12px 35px rgba(102, 126, 234, 0.4);
+}
+
+.feature-icon i {
+    font-size: 28px;
+    color: white;
+}
+
+.feature-title {
+    color: #000;
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.feature-description {
+    color: #333;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    margin-bottom: 20px;
+}
+
+.feature-stats {
+    margin-top: auto;
+}
+
+.stat-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #667eea;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.stat-item i {
+    font-size: 14px;
+}
+
+.stats-card {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.stats-title {
+    color: #000;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 25px;
+    text-align: center;
+}
+
+.stat-box {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 20px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 15px;
+    margin-bottom: 15px;
+    transition: transform 0.3s ease;
+}
+
+.stat-box:hover {
+    transform: translateY(-3px);
+}
+
+.stat-icon {
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 20px;
+}
+
+.stat-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.stat-number {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #000;
+    line-height: 1;
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    color: #333;
+    font-weight: 500;
+}
+
+@keyframes borderRotate {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 100% 50%; }
+}
+</style>
+{% endblock %}

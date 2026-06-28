@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}My Notes - CredSafe{% endblock %}
+
+{% block content %}
+<div class="main-content management-page">
+    <div class="main-container">
+        <div class="page-header">
+            <h1 class="page-title">My Notes</h1>
+            <p class="page-subtitle">View and manage all your encrypted notes</p>
+        </div>
+
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3 class="card-title mb-0">
+                    <i class="fas fa-sticky-note me-2"></i>My Notes
+                </h3>
+                <a href="{{ url_for('add_note') }}" class="btn btn-primary">
+                    <i class="fas fa-plus me-2"></i>Add New Note
+                </a>
+            </div>
+            <div class="card-body">
+                {% if not notes %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-sticky-note fa-4x text-muted mb-3"></i>
+                        <h4>You have no notes yet</h4>
+                        <p class="text-muted">Create your first secure note to get started</p>
+                        <a href="{{ url_for('add_note') }}" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>Create Your First Note
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="row">
+                        {% for note in notes %}
+                            <div class="col-md-6 col-lg-4 mb-4">
+                                <div class="card h-100">
+                                    <div class="card-header">
+                                        <h5 class="card-title mb-0">{{ note[1] }}</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="card-text">{{ note[2][:100] }}{% if note[2]|length > 100 %}...{% endif %}</p>
+                                        <small class="text-muted d-block mt-2">
+                                            <i class="fas fa-clock me-1"></i>
+                                            {{ note[3] }}
+                                        </small>
+                                    </div>
+                                    <div class="card-footer bg-transparent">
+                                        <a href="{{ url_for('edit_note', note_id=note[0]) }}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-eye me-1"></i>View Full
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

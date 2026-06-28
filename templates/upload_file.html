@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+
+{% block title %}Upload File - CredSafe{% endblock %}
+
+{% block content %}
+<div class="main-content management-page">
+    <div class="main-container">
+        <div class="page-header">
+            <h1 class="page-title">Upload File</h1>
+            <p class="page-subtitle">Securely upload and encrypt your files</p>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <i class="fas fa-cloud-upload-alt me-2"></i>
+                            Upload Secure File
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        {% with messages = get_flashed_messages(with_categories=true) %}
+                            {% if messages %}
+                                {% for category, message in messages %}
+                                    <div class="alert alert-{{ category }}">
+                                        {{ message }}
+                                    </div>
+                                {% endfor %}
+                            {% endif %}
+                        {% endwith %}
+
+                        <form method="POST" enctype="multipart/form-data" id="uploadForm">
+                            <div class="mb-4">
+                                <label for="file" class="form-label fw-bold">Choose File</label>
+                                <div class="border rounded p-4 text-center" id="dropZone" style="background: rgba(255, 255, 255, 0.1); border: 2px dashed rgba(255, 255, 255, 0.3);">
+                                    <i class="fas fa-cloud-upload-alt fa-3x mb-3" style="color: #667eea;"></i>
+                                    <h6 style="color: #333;">Drag & Drop your file here</h6>
+                                    <p class="mb-3" style="color: #555;">or</p>
+                                    <input type="file" class="form-control" id="file" name="file" required>
+                                    <div class="form-text mt-2" style="color: #666;">
+                                        <strong>Allowed file types:</strong> 
+                                        {{ allowed_extensions|join(', ')|upper }}
+                                    </div>
+                                    <div class="form-text" style="color: #666;">
+                                        <strong>Maximum file size:</strong> 10MB
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Image Preview Section -->
+                            <div id="imagePreview" class="mb-4" style="display: none;">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h6 class="mb-0">
+                                            <i class="fas fa-image me-2"></i>Image Preview
+                                        </h6>
+                                    </div>
+                                    <div class="card-body text-center">
+                                        <img id="previewImg" class="img-fluid rounded" style="max-height: 300px; border: 1px solid rgba(255, 255, 255, 0.2);">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="fileInfo" class="mb-4" style="display: none;">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h6 class="mb-0">
+                                            <i class="fas fa-file me-2"></i>Selected File
+                                        </h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <strong>Name:</strong> <span id="fileName"></span>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <strong>Size:</strong> <span id="fileSize"></span>
+                                            </div>
+                                        </div>
+                                        <div class="mt-3">
+                                            <label for="title" class="form-label fw-bold mb-1">File Title</label>
+                                            <input type="text" class="form-control" id="title" name="title" placeholder="Add title for note">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <a href="{{ url_for('file_storage') }}" class="btn btn-secondary me-md-2">
+                                    <i class="fas fa-arrow-left"></i> Back
+                                </a>
+                                <button type="submit" class="btn btn-primary" id="uploadBtn">
+                                    <i class="fas fa-upload"></i> Upload File
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const fileInput = document.getElementById('file');
+    const dropZone = document.getElementById('dropZone');
+    const fileInfo = document.getElementById('fileInfo');
+    const fileName = document.getElementById('fileName');
+    const fileSize = document.getElementById('fileSize');
+    const imagePreview = document.getElementById('imagePreview');
+    const previewImg = document.getElementById('previewImg');
+    
+    // Handle file selection
+    fileInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            displayFileInfo(file);
+            checkIfImage(file);
+        }
+    });
+    
+    // Handle drag and drop
+    dropZone.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        this.style.background = 'rgba(0, 127, 255, 0.2)';
+        this.style.borderColor = '#007FFF';
+    });
+    
+    dropZone.addEventListener('dragleave', function(e) {
+        e.preventDefault();
+        this.style.background = 'rgba(255, 255, 255, 0.1)';
+        this.style.borderColor = 'rgba(255, 255, 255, 0.3)';
+    });
+    
+    dropZone.addEventListener('drop', function(e) {
+        e.preventDefault();
+        this.style.background = 'rgba(255, 255, 255, 0.1)';
+        this.style.borderColor = 'rgba(255, 255, 255, 0.3)';
+        
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            fileInput.files = files;
+            displayFileInfo(files[0]);
+            checkIfImage(files[0]);
+        }
+    });
+    
+    function displayFileInfo(file) {
+        fileName.textContent = file.name;
+        fileSize.textContent = formatFileSize(file.size);
+        fileInfo.style.display = 'block';
+    }
+    
+    function checkIfImage(file) {
+        const imageTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/bmp', 'image/webp'];
+        
+        if (imageTypes.includes(file.type)) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                previewImg.src = e.target.result;
+                imagePreview.style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        } else {
+            imagePreview.style.display = 'none';
+        }
+    }
+    
+    function formatFileSize(bytes) {
+        if (bytes === 0) return '0 Bytes';
+        const k = 1024;
+        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+});
+</script>
+{% endblock %}

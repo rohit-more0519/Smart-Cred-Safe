@@ -1,0 +1,515 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Smart CredSafe{% endblock %}
+
+{% block content %}
+<style>
+body {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.login-container {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.brand-header {
+    text-align: center;
+    margin-bottom: 30px;
+    animation: fadeInDown 0.8s ease;
+}
+
+.brand-logo {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 15px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 15px;
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.brand-logo:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 35px rgba(102, 126, 234, 0.4);
+}
+
+.brand-logo i {
+    font-size: 30px;
+    color: white;
+}
+
+.brand-name {
+    font-size: 2rem;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 8px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+}
+
+.brand-tagline {
+    font-size: 1rem;
+    color: rgba(255, 255, 255, 0.8);
+    font-weight: 300;
+    margin-bottom: 0;
+}
+
+.login-wrapper {
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    max-width: 1200px;
+    width: 100%;
+    gap: 40px;
+}
+
+.login-side {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 40px;
+}
+
+.login-side--left {
+    color: #fff;
+    padding-right: 0;
+}
+
+.login-center {
+    flex: 0 0 450px;
+    max-width: 450px;
+    display: flex;
+    align-items: center;
+}
+
+.login-right {
+    flex: 0 0 260px;
+    max-width: 260px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.login-feature-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.login-feature-item {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin-bottom: 14px;
+    font-size: 0.98rem;
+    line-height: 1.35;
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.login-feature-item i {
+    margin-top: 2px;
+    color: rgba(255, 255, 255, 0.95);
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 10px;
+    width: 28px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 28px;
+}
+
+.login-brand-compact {
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+.login-brand-compact .brand-logo {
+    width: 84px;
+    height: 84px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+}
+
+.login-brand-compact .brand-logo i {
+    font-size: 32px;
+}
+
+.login-brand-compact .brand-name {
+    font-size: 2rem;
+    color: #fbfbfef4;
+    text-shadow: none;
+    margin-bottom: 0;
+}
+
+.login-brand-compact .brand-tagline {
+    font-size: 0.9rem;
+    color: #666;
+}
+
+@media (max-width: 992px) {
+    .login-wrapper {
+        flex-direction: column;
+        max-width: 520px;
+        gap: 18px;
+    }
+
+    .login-side--left {
+        padding-right: 40px;
+        padding-left: 40px;
+        padding-bottom: 10px;
+    }
+
+    .login-center,
+    .login-right {
+        flex: 1 1 auto;
+        max-width: 100%;
+    }
+}
+
+.login-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    overflow: hidden;
+    animation: fadeInUp 0.8s ease;
+    width: 100%;
+    flex-shrink: 0;
+}
+
+.login-card .card-body {
+    padding: 40px;
+}
+
+.welcome-section {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.welcome-title {
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 10px;
+}
+
+.welcome-subtitle {
+    color: #666;
+    font-size: 1rem;
+}
+
+.form-label {
+    font-weight: 500;
+    color: #555;
+    margin-bottom: 8px;
+}
+
+.input-group {
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    transition: box-shadow 0.3s ease;
+}
+
+.input-group:focus-within {
+    box-shadow: 0 4px 20px rgba(102, 126, 234, 0.2);
+}
+
+.input-group-text {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    color: white;
+    width: 50px;
+    text-align: center;
+}
+
+.form-control {
+    border: none;
+    padding: 15px;
+    font-size: 1rem;
+    background: #f8f9fa;
+}
+
+.form-control:focus {
+    box-shadow: none;
+    background: white;
+}
+
+.btn-toggle-password {
+    background: #f8f9fa;
+    border: none;
+    color: #666;
+    padding: 0 15px;
+    transition: color 0.3s ease;
+}
+
+.btn-toggle-password:hover {
+    color: #667eea;
+}
+
+.btn-signin {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    padding: 15px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    border-radius: 12px;
+    color: white;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    box-shadow: 0 5px 20px rgba(102, 126, 234, 0.3);
+}
+
+.btn-signin:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(102, 126, 234, 0.4);
+    color: white;
+}
+
+.forgot-link {
+    color: #667eea;
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+
+.forgot-link:hover {
+    color: #764ba2;
+    text-decoration: underline;
+}
+
+.signup-link {
+    color: #667eea;
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.3s ease;
+}
+
+.signup-link:hover {
+    color: #764ba2;
+    text-decoration: underline;
+}
+
+.alert {
+    border-radius: 12px;
+    border: none;
+    margin-bottom: 20px;
+}
+
+@keyframes fadeInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.security-features {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.feature-item {
+    text-align: center;
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.feature-item i {
+    display: block;
+    font-size: 1.5rem;
+    color: #667eea;
+    margin-bottom: 5px;
+}
+</style>
+
+<div class="login-container">
+    <div class="login-wrapper">
+        <div class="login-side login-side--left">
+            <ul class="login-feature-list">
+                <li class="login-feature-item">
+                    <i class="fas fa-key"></i>
+                    <span>Securely store and manage all your passwords</span>
+                </li>
+                <li class="login-feature-item">
+                    <i class="fas fa-sticky-note"></i>
+                    <span>Keep your sensitive notes encrypted and safe</span>
+                </li>
+                <li class="login-feature-item">
+                    <i class="fas fa-folder-open"></i>
+                    <span>Store and encrypt your important files</span>
+                </li>
+                <li class="login-feature-item">
+                    <i class="fas fa-id-card"></i>
+                    <span>Digitize and secure your identity cards</span>
+                </li>
+            </ul>
+        </div>
+
+        <div class="login-center">
+            <!-- Login Card -->
+            <div class="login-card">
+                <div class="card-body">
+                    <div class="welcome-section">
+                        <h2 class="welcome-title">Welcome Back</h2>
+                        <p class="welcome-subtitle">Sign in to access your secure vault</p>
+                    </div>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <form method="POST" class="needs-validation" novalidate>
+                    <div class="mb-4">
+                        <label for="email" class="form-label">Email Address</label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="fas fa-envelope"></i>
+                            </span>
+                            <input type="email" class="form-control" id="email" name="email" 
+                                   placeholder="Enter your email" required>
+                            <div class="invalid-feedback">
+                                Please enter a valid email address.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="password" class="form-label">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="fas fa-key"></i>
+                            </span>
+                            <input type="password" class="form-control" id="password" name="password" 
+                                   placeholder="Enter your password" required>
+                            <button class="btn btn-toggle-password" type="button" 
+                                    onclick="togglePassword(this, 'password')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <div class="invalid-feedback">
+                                Please enter your password.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-end mb-4">
+                        <a href="{{ url_for('forgot_password') }}" class="forgot-link">
+                            Forgot Password?
+                        </a>
+                    </div>
+
+                    <div class="d-grid mb-4">
+                        <button type="submit" class="btn btn-signin">
+                            <i class="fas fa-sign-in-alt me-2"></i>Sign In
+                        </button>
+                    </div>
+                </form>
+
+                <div class="text-center">
+                    <p class="mb-0">New to Smart CredSafe? 
+                        <a href="{{ url_for('register') }}" class="signup-link">
+                            Create Account
+                        </a>
+                    </p>
+                </div>
+
+                <!-- Security Features -->
+                <div class="security-features">
+                    <div class="feature-item">
+                        <i class="fas fa-lock"></i>
+                        <span>256-bit Encryption</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Secure Storage</span>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-user-shield"></i>
+                        <span>Privacy Protected</span>
+                    </div>
+                </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="login-right">
+            <div class="login-brand-compact">
+                <div class="brand-logo">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <div class="brand-name">SmartCredSafe</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Form validation
+(function () {
+    'use strict'
+    var forms = document.querySelectorAll('.needs-validation')
+    Array.prototype.slice.call(forms)
+        .forEach(function (form) {
+            form.addEventListener('submit', function (event) {
+                if (!form.checkValidity()) {
+                    event.preventDefault()
+                    event.stopPropagation()
+                }
+                form.classList.add('was-validated')
+            }, false)
+        })
+})()
+
+// Add some interactive effects
+document.addEventListener('DOMContentLoaded', function() {
+    // Add hover effect to brand logo
+    const brandLogo = document.querySelector('.brand-logo');
+    if (brandLogo) {
+        brandLogo.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-5px) rotate(5deg)';
+        });
+        
+        brandLogo.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0) rotate(0deg)';
+        });
+    }
+});
+</script>
+{% endblock %}

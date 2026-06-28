@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+
+{% block title %}ID Cards - Smart CredSafe{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div class="main-container">
+        <div class="page-header">
+            <h1 class="page-title">ID Cards</h1>
+            <p class="page-subtitle">Manage your digital identity cards securely</p>
+        </div>
+
+        <!-- Action Cards -->
+        <div class="row g-4">
+            <!-- Add ID Card -->
+            <div class="col-md-6">
+                <div class="action-card" onclick="window.location.href='{{ url_for('add_identity_card') }}';">
+                    <div class="action-icon">
+                        <i class="fas fa-id-card"></i>
+                    </div>
+                    <h3 class="action-title">Add ID Card</h3>
+                    <p class="action-description">Create a new encrypted ID card entry</p>
+                    <div class="action-arrow">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- View ID Cards -->
+            <div class="col-md-6">
+                <div class="action-card" onclick="window.location.href='{{ url_for('view_identity_cards') }}';">
+                    <div class="action-icon">
+                        <i class="fas fa-address-card"></i>
+                    </div>
+                    <h3 class="action-title">View My ID Cards</h3>
+                    <p class="action-description">Access and manage all your stored ID cards</p>
+                    <div class="action-arrow">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="stats-card">
+                    <h4 class="stats-title">ID Cards Overview</h4>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="stat-box">
+                                <i class="fas fa-id-card stat-icon"></i>
+                                <div class="stat-info">
+                                    <span class="stat-number" id="icTotalCards">0</span>
+                                    <span class="stat-label">Total Cards</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="stat-box">
+                                <i class="fas fa-user-shield stat-icon"></i>
+                                <div class="stat-info">
+                                    <span class="stat-number" id="icProtected">0</span>
+                                    <span class="stat-label">Protected</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="stat-box">
+                                <i class="fas fa-clock stat-icon"></i>
+                                <div class="stat-info">
+                                    <span class="stat-number" id="icLastAdded">0</span>
+                                    <span class="stat-label">Last Added</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.action-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+    padding: 40px 30px;
+    text-align: center;
+    cursor: pointer;
+    height: 100%;
+    min-height: 250px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.action-card::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    background: linear-gradient(45deg, #667eea 0%, #f093fb 25%, #764ba2 50%, #667eea 75%, #f093fb 100%);
+    border-radius: 20px;
+    z-index: -1;
+    animation: none;
+    opacity: 0;
+}
+
+.action-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    background: rgba(255, 255, 255, 0.98);
+}
+
+.action-icon {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.action-card:hover .action-icon {
+    transform: scale(1.1) rotate(5deg);
+    box-shadow: 0 12px 35px rgba(102, 126, 234, 0.4);
+}
+
+.action-icon i {
+    font-size: 32px;
+    color: white;
+}
+
+.action-title {
+    color: #000;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.action-description {
+    color: #333;
+    font-size: 1rem;
+    line-height: 1.5;
+    margin-bottom: 20px;
+}
+
+.action-arrow {
+    margin-top: auto;
+    color: #667eea;
+    font-size: 20px;
+    transition: transform 0.3s ease;
+}
+
+.action-card:hover .action-arrow {
+    transform: translateX(5px);
+}
+
+.stats-card {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.stats-title {
+    color: #000;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 25px;
+    text-align: center;
+}
+
+.stat-box {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 20px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 15px;
+    margin-bottom: 15px;
+    transition: transform 0.3s ease;
+}
+
+.stat-box:hover {
+    transform: translateY(-3px);
+}
+
+.stat-icon {
+    width: 50px;
+    height: 50px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 20px;
+}
+
+.stat-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.stat-number {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #000;
+    line-height: 1;
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    color: #333;
+    font-weight: 500;
+}
+
+@keyframes borderRotate {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 100% 50%; }
+}
+</style>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    fetch('/api/stats')
+        .then(r => r.json())
+        .then(data => {
+            const total = data.id_cards || 0;
+            const el1 = document.getElementById('icTotalCards');
+            const el2 = document.getElementById('icProtected');
+            const el3 = document.getElementById('icLastAdded');
+            if (el1) el1.textContent = total;
+            if (el2) el2.textContent = total;
+            if (el3) el3.textContent = 0;
+        })
+        .catch(() => {});
+});
+</script>
+{% endblock %}

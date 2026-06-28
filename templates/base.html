@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Smart CredSafe - Secure Password Manager{% endblock %}</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/logo.png.png') }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/logo.png.png') }}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 250px;
+            height: 250px;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:%23ffffff;stop-opacity:0.08"/><stop offset="100%" style="stop-color:%23ffffff;stop-opacity:0.05"/></linearGradient><text x="50%" y="50%" font-family="Arial, sans-serif" font-size="42" font-weight="300" fill="url(%23logoGrad)" text-anchor="middle" dominant-baseline="middle">CS</text></svg>');
+            opacity: 0.08;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .dashboard-fab {
+            position: fixed;
+            top: 14px;
+            right: 14px;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #dc3545;
+            color: #000;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            z-index: 1040;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(0, 0, 0, 0.15);
+        }
+
+        .modal-backdrop {
+            z-index: 1055 !important;
+        }
+
+        .modal {
+            z-index: 1060 !important;
+        }
+
+        .dashboard-fab:hover {
+            color: #000;
+            text-decoration: none;
+        }
+
+        .dashboard-fab i {
+            font-size: 14px;
+            line-height: 1;
+        }
+        
+        /* Sidebar Navigation */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: 280px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            box-shadow: 2px 0 30px rgba(0, 0, 0, 0.2);
+            z-index: 999;
+            overflow-y: auto;
+            border-radius: 0 20px 20px 0;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .sidebar-header {
+            padding: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .brand-logo {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .brand-logo:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .brand-logo i {
+            font-size: 20px;
+            color: white;
+        }
+        
+        .brand-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #000;
+            margin-bottom: 5px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        .user-info {
+            margin-bottom: 15px;
+            margin-top: 10px;
+        }
+        
+        .user-email {
+            font-weight: 600;
+            color: #333;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+        
+        .sidebar-nav {
+            padding: 20px 0;
+            flex: 1;
+            overflow-y: auto;
+        }
+        
+        .sidebar-footer {
+            padding: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+            margin-top: auto;
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .logout-btn {
+            background: linear-gradient(135deg, rgba(220, 53, 69, 0.8) 0%, rgba(200, 35, 51, 0.8) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 10px 20px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(220, 53, 69, 0.3);
+            text-decoration: none;
+            color: #333;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            backdrop-filter: blur(10px);
+        }
+        
+        .logout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(220, 53, 69, 0.4);
+            color: #000;
+            background: linear-gradient(135deg, rgba(220, 53, 69, 0.9) 0%, rgba(200, 35, 51, 0.9) 100%);
+        }
+        
+        .nav-item {
+            margin-bottom: 5px;
+        }
+        
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            color: #333;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-radius: 0 25px 25px 0;
+            margin-right: 10px;
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .nav-link:hover::before {
+            left: 100%;
+        }
+        
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.15);
+            color: #000;
+            transform: translateX(5px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .nav-link.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: #000;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .nav-link i {
+            width: 20px;
+            margin-right: 12px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+        
+        .nav-link:hover i {
+            transform: scale(1.1);
+        }
+        
+        .nav-link span {
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+        
+        .nav-link.active {
+            background: rgba(255, 255, 255, 0.2);
+            color: #000;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        /* Main Content Area */
+        .main-content {
+            margin-left: 280px;
+            margin-right: auto;
+            margin-top: 0;
+            padding: 40px;
+            min-height: 100vh;
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 1;
+            max-width: calc(100vw - 280px);
+        }
+        
+        /* Page content centering fix */
+        .main-content > *:first-child {
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        /* Ensure page content has equal left/right spacing */
+        .main-content .container,
+        .main-content .container-fluid,
+        .main-content .card,
+        .main-content .page-header {
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        /* For pages without explicit container wrapper */
+        .main-content > .container,
+        .main-content > .container-fluid {
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        /* Special layout for management pages */
+        .main-content.management-page {
+            margin-left: 280px;
+            margin-right: auto;
+            padding: 30px;
+            max-width: calc(100vw - 280px);
+        }
+        
+        .main-content.management-page .main-container {
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        /* Force centering for all content inside management pages */
+        .main-content.management-page > * {
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .main-content.no-sidebar {
+            margin-left: auto;
+            margin-right: auto;
+            margin-top: 0;
+            padding: 40px;
+            min-height: 100vh;
+            max-width: 100%;
+        }
+
+        .main-content .main-content {
+            margin-left: 0;
+            margin-right: 0;
+            padding: 0;
+            max-width: 100%;
+        }
+        
+        .main-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 40px;
+            margin-bottom: 30px;
+            animation: fadeInUp 0.8s ease;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .page-header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeInDown 0.8s ease;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .page-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #000;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .page-title:hover {
+            transform: scale(1.05);
+        }
+        
+        .page-subtitle {
+            font-size: 1.2rem;
+            color: #333;
+            font-weight: 300;
+            transition: color 0.3s ease;
+        }
+        
+        .page-subtitle:hover {
+            color: #000;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-weight: 600;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(102, 126, 234, 0.4);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .btn-info {
+            background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+            border: none;
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-weight: 600;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 5px 20px rgba(23, 162, 184, 0.3);
+        }
+        
+        .btn-info:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(23, 162, 184, 0.4);
+            background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+            border: none;
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-weight: 600;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 5px 20px rgba(40, 167, 69, 0.3);
+        }
+        
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(40, 167, 69, 0.4);
+            background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            border: none;
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-weight: 600;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 5px 20px rgba(220, 53, 69, 0.3);
+        }
+        
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(220, 53, 69, 0.4);
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            background: rgba(255, 255, 255, 0.98);
+        }
+        
+        .card h3, .card h4, .card h5, .card h6 {
+            color: #000;
+        }
+        
+        .card p, .card span, .card div {
+            color: #333;
+        }
+        
+        .form-control {
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            background: rgba(255, 255, 255, 0.98);
+            padding: 12px 16px;
+            transition: all 0.3s ease;
+            position: relative;
+            color: #000;
+        }
+        
+        .form-control::placeholder {
+            color: #666;
+        }
+        
+        .form-control:focus {
+            border-color: rgba(102, 126, 234, 0.6);
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.2);
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 1);
+            color: #000;
+        }
+        
+        .form-control:hover {
+            border-color: rgba(102, 126, 234, 0.35);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+            background: rgba(255, 255, 255, 1);
+        }
+        
+        .form-label {
+            color: #000;
+            font-weight: 500;
+        }
+        
+        .input-group-text {
+            background: #f3f4f6;
+            border: 1px solid #e5e7eb;
+            color: #000;
+            border-radius: 12px 0 0 12px;
+        }
+        
+        .alert {
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(20px);
+            animation: slideInDown 0.5s ease;
+            position: relative;
+            overflow: hidden;
+            color: #000;
+        }
+        
+        .alert-success {
+            background: rgba(40, 167, 69, 0.2);
+            border-color: rgba(40, 167, 69, 0.3);
+        }
+        
+        .alert-danger {
+            background: rgba(220, 53, 69, 0.2);
+            border-color: rgba(220, 53, 69, 0.3);
+        }
+        
+        .alert-warning {
+            background: rgba(255, 193, 7, 0.2);
+            border-color: rgba(255, 193, 7, 0.3);
+        }
+        
+        .alert-info {
+            background: rgba(23, 162, 184, 0.2);
+            border-color: rgba(23, 162, 184, 0.3);
+        }
+        
+        .alert::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        @keyframes slideInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .table {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .table thead th {
+            background: rgba(255, 255, 255, 0.2);
+            color: #000;
+            border: none;
+            backdrop-filter: blur(10px);
+        }
+        
+        .table tbody td {
+            color: #333;
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .table-striped tbody tr:nth-of-type(odd) {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .table-striped tbody tr:nth-of-type(odd):hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+                margin-right: auto;
+                padding: 15px;
+            }
+            
+            .main-content.management-page {
+                margin-left: 0;
+                margin-right: auto;
+                padding: 15px;
+            }
+            
+            .main-content.no-sidebar {
+                margin-left: auto;
+                margin-right: auto;
+                padding: 15px;
+            }
+            
+            .main-container {
+                max-width: 100%;
+            }
+            
+            .mobile-toggle {
+                display: block !important;
+            }
+            
+            .brand-name {
+                font-size: 1.5rem;
+            }
+        }
+        
+        .password-field {
+            display: flex;
+            align-items: center;
+        }
+        .password-field input {
+            border-top-right-radius: 0;
+            border-bottom-right-radius: 0;
+            border-right: none;
+        }
+        .password-field .btn {
+            border-top-left-radius: 0;
+            border-bottom-left-radius: 0;
+        }
+        .action-buttons .btn {
+            margin: 0 2px;
+        }
+    </style>
+</head>
+<body>
+    {% if session.get('user_id') %}
+    {% if request.endpoint != 'dashboard' %}
+    <a href="{{ url_for('dashboard') }}" class="dashboard-fab" aria-label="Go to dashboard">
+        <i class="fas fa-arrow-up"></i>
+    </a>
+    {% endif %}
+    <!-- Sidebar Navigation -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="brand-logo">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <h1 class="brand-name">SmartCredSafe</h1>
+            <div class="user-info">
+                <div class="user-email">Welcome, {{ session.get('user_email', 'User') }}</div>
+            </div>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <div class="nav-item">
+                <a href="{{ url_for('dashboard') }}" class="nav-link">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{{ url_for('add_password') }}" class="nav-link">
+                    <i class="fas fa-plus-circle"></i>
+                    <span>Add Password</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{{ url_for('view_vault') }}" class="nav-link">
+                    <i class="fas fa-key"></i>
+                    <span>My Vault</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{{ url_for('add_note') }}" class="nav-link">
+                    <i class="fas fa-sticky-note"></i>
+                    <span>Add Note</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{{ url_for('view_notes') }}" class="nav-link">
+                    <i class="fas fa-list"></i>
+                    <span>My Notes</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{{ url_for('upload_file') }}" class="nav-link">
+                    <i class="fas fa-upload"></i>
+                    <span>Upload File</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{{ url_for('view_files') }}" class="nav-link">
+                    <i class="fas fa-folder"></i>
+                    <span>My Files</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{{ url_for('add_identity_card') }}" class="nav-link">
+                    <i class="fas fa-id-card"></i>
+                    <span>Add ID Card</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="{{ url_for('view_identity_cards') }}" class="nav-link">
+                    <i class="fas fa-address-card"></i>
+                    <span>ID Cards</span>
+                </a>
+            </div>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <a href="{{ url_for('logout') }}" class="logout-btn">
+                <i class="fas fa-sign-out-alt me-2"></i>Logout
+            </a>
+        </div>
+    </div>
+
+    <!-- Mobile Toggle Button -->
+    <button class="btn btn-primary d-md-none position-fixed" style="top: 20px; left: 10px; z-index: 1001;" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+    </button>
+    {% endif %}
+
+    <!-- Main Content -->
+    <div class="main-content {% if not session.get('user_id') %}no-sidebar{% endif %}">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+    {% block modals %}{% endblock %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Function to copy text to clipboard
+        function copyToClipboard(elementId) {
+            const element = document.getElementById(elementId);
+            if (!element) return;
+
+            const text = element.textContent || element.value;
+
+            navigator.clipboard.writeText(text).then(function() {
+                const active = document.activeElement;
+                const btn = active && active.tagName === 'BUTTON' ? active : null;
+                if (!btn) return;
+
+                const originalTitle = btn.getAttribute('title');
+                btn.setAttribute('title', 'Copied!');
+                btn.classList.add('pulse-animation');
+
+                if (btn.getAttribute('data-bs-toggle') === 'tooltip' && window.bootstrap) {
+                    const tip = bootstrap.Tooltip.getInstance(btn);
+                    if (tip) {
+                        tip.setContent({ '.tooltip-inner': 'Copied!' });
+                        tip.show();
+                    }
+                }
+
+                setTimeout(() => {
+                    if (originalTitle !== null) {
+                        btn.setAttribute('title', originalTitle);
+                    } else {
+                        btn.removeAttribute('title');
+                    }
+
+                    btn.classList.remove('pulse-animation');
+
+                    if (btn.getAttribute('data-bs-toggle') === 'tooltip' && window.bootstrap) {
+                        const tip2 = bootstrap.Tooltip.getInstance(btn);
+                        if (tip2) {
+                            tip2.setContent({ '.tooltip-inner': btn.getAttribute('title') || '' });
+                        }
+                    }
+                }, 1200);
+            }).catch(function(err) {
+                console.error('Failed to copy: ', err);
+            });
+        }
+
+        // Function to toggle password visibility
+        function togglePassword(button, fieldId) {
+            const field = document.getElementById(fieldId);
+            const icon = button.querySelector('i');
+            
+            if (field.type === 'password') {
+                field.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                field.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+
+        // Auto-hide notifications after 3 seconds
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(function() {
+                const alerts = document.querySelectorAll('.alert');
+                alerts.forEach(function(alert) {
+                    setTimeout(function() {
+                        alert.style.transition = 'opacity 0.5s';
+                        alert.style.opacity = '0';
+                        setTimeout(function() {
+                            alert.remove();
+                        }, 500);
+                    }, 3000);
+                });
+            }, 100);
+        });
+
+        // Mobile sidebar toggle
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('show');
+        }
+
+        // Set active nav link
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentPath = window.location.pathname;
+            const navLinks = document.querySelectorAll('.nav-link');
+            
+            navLinks.forEach(link => {
+                if (link.getAttribute('href') === currentPath) {
+                    link.classList.add('active');
+                }
+            });
+            
+            // Add interactive effects to cards
+            const cards = document.querySelectorAll('.card');
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-8px) scale(1.02)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0) scale(1)';
+                });
+            });
+            
+            // Add interactive effects to buttons
+            const buttons = document.querySelectorAll('.btn');
+            buttons.forEach(button => {
+                button.addEventListener('click', function(e) {
+                    // Create ripple effect
+                    const ripple = document.createElement('span');
+                    const rect = this.getBoundingClientRect();
+                    const size = Math.max(rect.width, rect.height);
+                    const x = e.clientX - rect.left - size / 2;
+                    const y = e.clientY - rect.top - size / 2;
+                    
+                    ripple.style.width = ripple.style.height = size + 'px';
+                    ripple.style.left = x + 'px';
+                    ripple.style.top = y + 'px';
+                    ripple.classList.add('ripple');
+                    
+                    this.appendChild(ripple);
+                    
+                    setTimeout(() => {
+                        ripple.remove();
+                    }, 600);
+                });
+            });
+            
+            // Add floating animation to page title
+            const pageTitle = document.querySelector('.page-title');
+            if (pageTitle) {
+                setInterval(() => {
+                    pageTitle.classList.add('pulse-animation');
+                    setTimeout(() => {
+                        pageTitle.classList.remove('pulse-animation');
+                    }, 2000);
+                }, 5000);
+            }
+        });
+        
+        // Add ripple effect CSS
+        const style = document.createElement('style');
+        style.textContent = `
+            .ripple {
+                position: absolute;
+                border-radius: 50%;
+                background: rgba(255, 255, 255, 0.5);
+                transform: scale(0);
+                animation: ripple-animation 0.6s ease-out;
+                pointer-events: none;
+            }
+            
+            @keyframes ripple-animation {
+                to {
+                    transform: scale(4);
+                    opacity: 0;
+                }
+            }
+            
+            .btn {
+                position: relative;
+                overflow: hidden;
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Identity Card - CredSafe{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10 col-lg-8">
+        <div class="card shadow">
+            <div class="card-header bg-info text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-edit me-2"></i>Edit Identity Card
+                </h4>
+            </div>
+            <div class="card-body">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <form method="POST">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="card_type" class="form-label fw-bold">Card Type *</label>
+                                <select class="form-select" id="card_type" name="card_type" required>
+                                    <option value="">Select Card Type</option>
+                                    <option value="driver_license" {% if card.card_type == 'driver_license' %}selected{% endif %}>Driver's License</option>
+                                    <option value="passport" {% if card.card_type == 'passport' %}selected{% endif %}>Passport</option>
+                                    <option value="national_id" {% if card.card_type == 'national_id' %}selected{% endif %}>National ID Card</option>
+                                    <option value="social_security" {% if card.card_type == 'social_security' %}selected{% endif %}>Social Security Card</option>
+                                    <option value="voter_id" {% if card.card_type == 'voter_id' %}selected{% endif %}>Voter ID Card</option>
+                                    <option value="pan_card" {% if card.card_type == 'pan_card' %}selected{% endif %}>PAN Card</option>
+                                    <option value="aadhaar" {% if card.card_type == 'aadhaar' %}selected{% endif %}>Aadhaar Card</option>
+                                    <option value="other" {% if card.card_type == 'other' %}selected{% endif %}>Other</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="card_name" class="form-label fw-bold">Card Name/Title *</label>
+                                <input type="text" class="form-control" id="card_name" name="card_name" 
+                                       value="{{ card.card_name }}" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="card_number" class="form-label fw-bold">Card Number</label>
+                                <input type="text" class="form-control" id="card_number" name="card_number" 
+                                       value="{{ card.card_number }}">
+                                <div class="form-text">
+                                    <i class="fas fa-lock me-1"></i>Card number will be encrypted for security
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="issue_date" class="form-label fw-bold">Issue Date</label>
+                                    <input type="date" class="form-control" id="issue_date" name="issue_date" 
+                                           value="{{ card.issue_date }}">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="expiry_date" class="form-label fw-bold">Expiry Date</label>
+                                    <input type="date" class="form-control" id="expiry_date" name="expiry_date" 
+                                           value="{{ card.expiry_date }}">
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="issuing_authority" class="form-label fw-bold">Issuing Authority</label>
+                                <input type="text" class="form-control" id="issuing_authority" name="issuing_authority" 
+                                       value="{{ card.issuing_authority }}">
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="notes" class="form-label fw-bold">Secure Notes</label>
+                                <textarea class="form-control" id="notes" name="notes" rows="6">{{ card.notes }}</textarea>
+                                <div class="form-text">
+                                    <i class="fas fa-lock me-1"></i>Notes will be encrypted for security
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Tip:</strong> You can update any field. Only the fields you change will be updated. 
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('view_identity_cards') }}" class="btn btn-secondary me-md-2">
+                            <i class="fas fa-times me-1"></i>Cancel
+                        </a>
+                        <button type="submit" class="btn btn-info">
+                            <i class="fas fa-save me-1"></i>Update Identity Card
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

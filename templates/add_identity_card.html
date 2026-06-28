@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Add Identity Card - CredSafe{% endblock %}
+
+{% block content %}
+<div class="main-content management-page">
+    <div class="main-container">
+        <div class="page-header">
+            <h1 class="page-title">Add Identity Card</h1>
+            <p class="page-subtitle">Securely store a new identity card</p>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <i class="fas fa-id-card me-2"></i>
+                            Add Identity Card
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="card_type" class="form-label fw-bold">Card Type *</label>
+                        <select class="form-select" id="card_type" name="card_type" required>
+                            <option value="">Select Card Type</option>
+                            <option value="driver_license">Driver's License</option>
+                            <option value="passport">Passport</option>
+                            <option value="national_id">National ID Card</option>
+                            <option value="social_security">Social Security Card</option>
+                            <option value="voter_id">Voter ID Card</option>
+                            <option value="pan_card">PAN Card</option>
+                            <option value="aadhaar">Aadhaar Card</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="card_name" class="form-label fw-bold">Card Name/Title *</label>
+                        <input type="text" class="form-control" id="card_name" name="card_name" 
+                               placeholder="e.g., My Driver's License" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="card_number" class="form-label fw-bold">Card Number</label>
+                        <input type="text" class="form-control" id="card_number" name="card_number" 
+                               placeholder="Enter card number (optional)">
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="issue_date" class="form-label fw-bold">Issue Date</label>
+                            <input type="date" class="form-control" id="issue_date" name="issue_date">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="expiry_date" class="form-label fw-bold">Expiry Date</label>
+                            <input type="date" class="form-control" id="expiry_date" name="expiry_date">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="issuing_authority" class="form-label fw-bold">Issuing Authority</label>
+                        <input type="text" class="form-control" id="issuing_authority" name="issuing_authority" 
+                               placeholder="e.g., Department of Motor Vehicles">
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="notes" class="form-label fw-bold">Secure Notes</label>
+                        <textarea class="form-control" id="notes" name="notes" rows="4" 
+                                  placeholder="Add any additional secure notes (encrypted)"></textarea>
+                        <div class="form-text">
+                            <i class="fas fa-lock me-1"></i>Notes will be encrypted for security
+                        </div>
+                    </div>
+
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Security Notice:</strong> All sensitive information will be encrypted and stored securely.
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('view_identity_cards') }}" class="btn btn-secondary me-md-2">
+                            <i class="fas fa-times me-1"></i>Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-1"></i>Save Identity Card
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+</div>
+{% endblock %}
